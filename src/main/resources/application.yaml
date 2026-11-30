@@ -1,3 +1,10 @@
 spring:
   application:
-    name: shiftsync
+    name: ShiftSync_
+  jpa:
+    hibernate:
+      ddl-auto: validate   # схему меняет только Flyway
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration

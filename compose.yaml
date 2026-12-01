@@ -1,0 +1,16 @@
+name: shiftsync-dup
+
+services:
+  postgres_db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: shiftsync
+      POSTGRES_USER: shiftsync
+      POSTGRES_PASSWORD: shiftsync
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

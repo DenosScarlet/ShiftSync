@@ -15,11 +15,21 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> 
 
     Optional<GroupMember> findByGroupIdAndUserId(Long groupId, Long userId);
 
-    /** Все участники группы вместе с данными пользователей (одним запросом). */
-    @Query("select gm from GroupMember gm join fetch gm.user where gm.group.id = :groupId")
+    /** Все участники группы вместе с данными пользователей (одним запросом), по порядку вступления. */
+    @Query("""
+            select gm from GroupMember gm
+            join fetch gm.user
+            where gm.group.id = :groupId
+            order by gm.joinedAt
+            """)
     List<GroupMember> findAllByGroupIdWithUser(@Param("groupId") Long groupId);
 
-    /** Группы, в которых состоит пользователь. */
-    @Query("select gm.group from GroupMember gm where gm.user.id = :userId")
+    /** Группы, в которых состоит пользователь (владелец подгружается тем же запросом). */
+    @Query("""
+            select g from FriendGroup g
+            join fetch g.owner
+            where g.id in (select gm.group.id from GroupMember gm where gm.user.id = :userId)
+            order by g.createdAt desc
+            """)
     List<FriendGroup> findGroupsByUserId(@Param("userId") Long userId);
 }

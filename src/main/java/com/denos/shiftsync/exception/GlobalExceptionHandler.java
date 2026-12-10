@@ -1,6 +1,7 @@
 package com.denos.shiftsync.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -28,6 +29,13 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST, "Некорректные данные запроса");
         problem.setProperty("errors", errors);
         return problem;
+    }
+
+    /** Запись изменили параллельно: сработала оптимистичная блокировка (@Version). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail handleOptimisticLock(OptimisticLockingFailureException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "Запись уже изменена другим запросом. Обновите данные и повторите");
     }
 
     /** Например, одновременная регистрация с одним email нарушит UNIQUE в БД. */

@@ -39,8 +39,10 @@ public class GroupScheduleController {
                                             @RequestParam Instant from, @RequestParam Instant to,
                                             @RequestParam(defaultValue = "60") int minMinutes,
                                             @RequestParam(defaultValue = "8") int dayStartHour,
-                                            @RequestParam(defaultValue = "22") int dayEndHour) {
+                                            @RequestParam(defaultValue = "22") int dayEndHour,
+                                            @RequestParam(required = false) Long memberId) {
         return scheduleService.freeSlots(
-                CurrentUser.id(jwt), groupId, from, to, minMinutes, dayStartHour, dayEndHour);
+                CurrentUser.id(jwt), groupId, from, to, minMinutes, dayStartHour, dayEndHour, memberId);
     }
 }
+

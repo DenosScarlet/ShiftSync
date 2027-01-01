@@ -159,3 +159,10 @@ fabric.properties
 # Android Studio 3.1+ serialized cache file
 .idea/caches/build_file_checksums.ser
 
+
+/frontend/node_modules/
+/src/main/resources/static/assets/
+/src/main/resources/static/icons/
+/src/main/resources/static/index.html
+/src/main/resources/static/manifest.webmanifest
+/src/main/resources/static/sw.js

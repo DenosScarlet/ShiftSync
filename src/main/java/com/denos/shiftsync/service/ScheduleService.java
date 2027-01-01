@@ -159,7 +159,7 @@ public class ScheduleService {
      */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<FreeSlotResponse> freeSlots(Long userId, Long groupId, Instant from, Instant to,
-                                            int minMinutes, int dayStartHour, int dayEndHour) {
+                                            int minMinutes, int dayStartHour, int dayEndHour, Long memberId) {
         validateRange(from, to);
         if (minMinutes < 5 || minMinutes > 24 * 60) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "minMinutes должен быть от 5 до 1440");
@@ -170,7 +170,11 @@ public class ScheduleService {
         }
         requireMember(groupId, userId);
 
+        if (memberId != null) {
+            requireMember(groupId, memberId);
+        }
         List<TimeInterval> busy = loadGroupOccurrences(groupId, from, to).stream()
+                .filter(o -> memberId == null || memberId.equals(o.entry().getUser().getId()))
                 .filter(o -> o.entry().isBusy())
                 .map(Occurrence::interval)
                 .toList();
@@ -313,3 +317,4 @@ public class ScheduleService {
         }
     }
 }
+

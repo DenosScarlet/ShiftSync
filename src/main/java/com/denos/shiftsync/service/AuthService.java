@@ -19,7 +19,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Base64;
 import java.util.HexFormat;
 
@@ -51,6 +53,9 @@ public class AuthService {
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setDisplayName(request.displayName().trim());
+        if (request.timezone() != null && !request.timezone().isBlank()) {
+            user.setTimezone(parseTimezone(request.timezone()));
+        }
         userRepository.save(user);
 
         return issueTokens(user);
@@ -106,6 +111,15 @@ public class AuthService {
 
     private ApiException invalidRefreshToken() {
         return new ApiException(HttpStatus.UNAUTHORIZED, "Недействительный refresh-токен");
+    }
+
+    /** Проверяет, что часовой пояс существует (формат IANA), и возвращает его каноническое имя. */
+    private static String parseTimezone(String value) {
+        try {
+            return ZoneId.of(value.trim()).getId();
+        } catch (DateTimeException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Неизвестный часовой пояс");
+        }
     }
 
     private static String normalize(String email) {
